@@ -1,0 +1,95 @@
+CREATE TABLE books
+(
+    id             SERIAL PRIMARY KEY,
+    title          VARCHAR(255)   NOT NULL,
+    author         VARCHAR(255)   NOT NULL,
+    published_year INT            NOT NULL,
+    price          NUMERIC(10, 2) NOT NULL
+);
+
+INSERT INTO books (title, author, published_year, price)
+VALUES ('Clean Code', 'Robert C. Martin', 2008, 450.00),
+       ('Effective Java', 'Joshua Bloch', 2018, 550.50),
+       ('Design Patterns', 'Erich Gamma', 1994, 400.00),
+       ('Java Concurrency in Practice', 'Brian Goetz', 2006, 480.75),
+       ('Head First Java', 'Kathy Sierra', 2005, 350.25);
+
+
+
+CREATE OR REPLACE PROCEDURE add_book(
+    p_title VARCHAR,
+    p_author VARCHAR,
+    p_year INT,
+    p_price NUMERIC
+)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    INSERT INTO books(title, author, published_year, price)
+    VALUES (p_title, p_author, p_year, p_price);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION list_books()
+    RETURNS TABLE
+            (
+                id             INT,
+                title          VARCHAR,
+                author         VARCHAR,
+                published_year INT,
+                price          NUMERIC
+            )
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    RETURN QUERY SELECT * FROM books ORDER BY id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE update_book(
+    p_id INT,
+    p_title VARCHAR,
+    p_author VARCHAR,
+    p_year INT,
+    p_price NUMERIC
+)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    UPDATE books
+    SET title          = p_title,
+        author         = p_author,
+        published_year = p_year,
+        price          = p_price
+    WHERE id = p_id;
+END;
+$$;
+
+CREATE OR REPLACE PROCEDURE delete_book(p_id INT)
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    DELETE FROM books WHERE id = p_id;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION find_books_by_author(p_author VARCHAR(255))
+    RETURNS TABLE
+            (
+                id             INT,
+                title          VARCHAR(255),
+                author         VARCHAR(255),
+                published_year INT,
+                price          NUMERIC
+            )
+    LANGUAGE plpgsql
+AS
+$$
+BEGIN
+    RETURN QUERY SELECT * FROM books b WHERE b.author ILIKE '%' || p_author || '%';
+END;
+$$;
